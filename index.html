@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mango Opening Simulator</title>
+
+<style>
+body{
+    background:#111;
+    color:white;
+    font-family:Arial,sans-serif;
+    text-align:center;
+    padding:20px;
+}
+
+button{
+    padding:12px 20px;
+    font-size:18px;
+    margin:5px;
+    cursor:pointer;
+}
+
+#pull{
+    font-size:40px;
+    margin-top:20px;
+    min-height:100px;
+}
+
+.secret{
+    animation:flash .3s infinite;
+}
+
+@keyframes flash{
+    0%{color:red;}
+    25%{color:yellow;}
+    50%{color:lime;}
+    75%{color:cyan;}
+    100%{color:magenta;}
+}
+</style>
+</head>
+<body>
+
+<h1>🥭 Mango Opening Simulator</h1>
+
+<h2>Mangoes: <span id="mangoes">0</span></h2>
+
+<button onclick="collectMango()">
+Collect Mango
+</button>
+
+<button onclick="openPack()">
+Open Pack (10 🥭)
+</button>
+
+<button onclick="toggleAuto()">
+Auto Open
+</button>
+
+<h3>Collection</h3>
+
+<div id="collection">
+Uncommon: 0<br>
+Rare: 0<br>
+Epic: 0<br>
+Legendary: 0<br>
+Mythic: 0<br>
+Secrets: 0
+</div>
+
+<div id="pull"></div>
+
+<script>
+
+let mangoes =
+Number(localStorage.getItem("mangoes")) || 0;
+
+let auto = null;
+
+let collection =
+JSON.parse(
+localStorage.getItem("collection")
+) || {
+uncommon:0,
+rare:0,
+epic:0,
+legendary:0,
+mythic:0,
+secret:0
+};
+
+update();
+
+function save(){
+
+localStorage.setItem(
+"mangoes",
+mangoes
+);
+
+localStorage.setItem(
+"collection",
+JSON.stringify(collection)
+);
+
+}
+
+function collectMango(){
+
+mangoes++;
+
+update();
+save();
+
+}
+
+function toggleAuto(){
+
+if(auto){
+
+clearInterval(auto);
+auto = null;
+
+}else{
+
+auto = setInterval(openPack,1000);
+
+}
+
+}
+
+function openPack(){
+
+if(mangoes < 10) return;
+
+mangoes -= 10;
+
+const secretRoll =
+Math.floor(
+Math.random() * 666666
+);
+
+if(secretRoll === 0){
+
+collection.secret++;
+
+document.getElementById("pull")
+.className = "secret";
+
+document.getElementById("pull")
+.innerHTML =
+
+`
+<h1>👁 SECRET FOUND 👁</h1>
+
+<h2>GASTER MANGO</h2>
+
+<h3>ODDS: 1 / 666,666</h3>
+
+<p>
+The mango speaks in hands.
+</p>
+`;
+
+save();
+update();
+
+return;
+}
+
+const roll =
+Math.random() * 100;
+
+let rarity;
+
+if(roll < 60){
+
+rarity = "uncommon";
+
+}else if(roll < 85){
+
+rarity = "rare";
+
+}else if(roll < 95){
+
+rarity = "epic";
+
+}else if(roll < 99){
+
+rarity = "legendary";
+
+}else{
+
+rarity = "mythic";
+
+}
+
+collection[rarity]++;
+
+document.getElementById("pull")
+.className = "";
+
+document.getElementById("pull")
+.innerHTML =
+
+`
+🥭
+
+${rarity.toUpperCase()}
+`;
+
+update();
+save();
+
+}
+
+function update(){
+
+document.getElementById(
+"mangoes"
+).textContent = mangoes;
+
+document.getElementById(
+"collection"
+).innerHTML =
+
+`
+Uncommon: ${collection.uncommon}<br>
+Rare: ${collection.rare}<br>
+Epic: ${collection.epic}<br>
+Legendary: ${collection.legendary}<br>
+Mythic: ${collection.mythic}<br>
+Secrets: ${collection.secret}
+`;
+
+}
+
+</script>
+
+</body>
+</html>
